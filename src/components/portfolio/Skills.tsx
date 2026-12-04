@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import {
-  Code, Palette, FileCode2, Atom, Server, Cable, Database, GitBranch, Github, Network,
+  Code, Palette, FileCode2, Atom, Server, Cable, Database, GitBranch, Github, Network, Triangle,
 } from "lucide-react";
 import { Section } from "./Section";
 import { SKILLS } from "./data";
@@ -13,6 +13,7 @@ const ICONS = {
   node: Server,
   express: Cable,
   mysql: Database,
+  prisma: Triangle,
   git: GitBranch,
   github: Github,
   api: Network,

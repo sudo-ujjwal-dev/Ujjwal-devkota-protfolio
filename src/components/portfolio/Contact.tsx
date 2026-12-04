@@ -1,16 +1,35 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Mail, Github, Linkedin, Instagram, Facebook, Send, Check } from "lucide-react";
+import { Mail, Github, Linkedin, Instagram, Facebook, Send, Check, AlertCircle } from "lucide-react";
 import { Section } from "./Section";
+import { sendContactMessage } from "@/lib/send-contact";
+
+const CONTACT_EMAIL = "lumlelyujjwal@gmail.com";
 
 export function Contact() {
-  const [sent, setSent] = useState(false);
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setSent(true);
-    setTimeout(() => setSent(false), 3000);
-    (e.currentTarget as HTMLFormElement).reset();
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    if (status === "sending") return;
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    setStatus("sending");
+    try {
+      await sendContactMessage({
+        data: {
+          name: String(fd.get("name") ?? ""),
+          email: String(fd.get("email") ?? ""),
+          subject: String(fd.get("subject") ?? ""),
+          message: String(fd.get("message") ?? ""),
+          website: String(fd.get("website") ?? ""),
+        },
+      });
+      form.reset();
+      setStatus("sent");
+      setTimeout(() => setStatus("idle"), 5000);
+    } catch {
+      setStatus("error");
+    }
   };
 
   return (
@@ -36,7 +55,7 @@ export function Contact() {
 
             <ul className="mt-6 space-y-3">
               {[
-                { icon: Mail, label: "ujjwal@gmail.com", href: "mailto:lumeleyujjwal@gmail.com" },
+                { icon: Mail, label: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
                 { icon: Github, label: "github.com/sudo-ujjwal-dev", href: "https://github.com/sudo-ujjwal-dev" },
                 { icon: Facebook, label: "facebook.com/ujjwal.devkota.1804", href: "https://www.facebook.com/ujjwal.devkota.1804" },
                 { icon: Instagram, label: "instagram.com/ujjwaldevkota01", href: "https://www.instagram.com/ujjwaldevkota01/" },
@@ -75,9 +94,14 @@ export function Contact() {
           transition={{ duration: 0.55, delay: 0.05 }}
           className="glass rounded-3xl p-8"
         >
+          {/* Honeypot: hidden from people, bots tend to fill it in */}
+          <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+            <label htmlFor="website">Website</label>
+            <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Name" id="name" placeholder="Jane Doe" />
-            <Field label="Email" id="email" type="email" placeholder="your@company.com" />
+            <Field label="Email" id="email" type="email" placeholder="jane@company.com" />
           </div>
           <Field label="Subject" id="subject" placeholder="Let's work together" />
           <div className="mt-4">
@@ -86,6 +110,7 @@ export function Contact() {
             </label>
             <textarea
               id="message"
+              name="message"
               required
               rows={5}
               placeholder="Tell me a little about your project..."
@@ -96,11 +121,15 @@ export function Contact() {
           <button
             type="submit"
             className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[var(--gradient-primary)] px-5 py-3 text-sm font-semibold text-white shadow-[var(--shadow-glow)] transition-transform hover:scale-[1.02] disabled:opacity-70"
-            disabled={sent}
+            disabled={status === "sending" || status === "sent"}
           >
-            {sent ? (
+            {status === "sent" ? (
               <>
                 <Check size={16} /> Sent!
+              </>
+            ) : status === "sending" ? (
+              <>
+                <Send size={16} /> Sending...
               </>
             ) : (
               <>
@@ -108,6 +137,18 @@ export function Contact() {
               </>
             )}
           </button>
+
+          {status === "sent" && (
+            <p role="status" className="mt-3 text-sm text-emerald-400">
+              Thanks! Your message is on its way. I will reply soon.
+            </p>
+          )}
+          {status === "error" && (
+            <p role="alert" className="mt-3 flex items-start gap-2 text-sm text-red-400">
+              <AlertCircle size={16} className="mt-0.5 shrink-0" />
+              Sorry, your message could not be sent. Please try again, or email me directly at {CONTACT_EMAIL}.
+            </p>
+          )}
         </motion.form>
       </div>
     </Section>

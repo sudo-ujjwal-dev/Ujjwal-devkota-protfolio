@@ -21,6 +21,7 @@ export const SKILLS = [
   { name: "Node.js", level: 82, icon: "node" },
   { name: "Express.js", level: 80, icon: "express" },
   { name: "MySQL", level: 78, icon: "mysql" },
+  { name: "Prisma", level: 70, icon: "prisma" },
   { name: "Git", level: 85, icon: "git" },
   { name: "GitHub", level: 88, icon: "github" },
   { name: "Rest APIs", level: 50, icon: "api" },
