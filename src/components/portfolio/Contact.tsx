@@ -1,34 +1,49 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Mail, Github, Linkedin, Instagram, Facebook, Send, Check, AlertCircle } from "lucide-react";
+import { Mail, Github, Instagram, Facebook, Send, Check, AlertCircle, Loader2 } from "lucide-react";
 import { Section } from "./Section";
 import { sendContactMessage } from "@/lib/send-contact";
 
 const CONTACT_EMAIL = "lumlelyujjwal@gmail.com";
 
+type Status = "idle" | "sending" | "sent" | "error";
+
 export function Contact() {
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [status, setStatus] = useState<Status>("idle");
+  const [sentTo, setSentTo] = useState<{ name: string; email: string } | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  // Bring the confirmation (or the error) into view so it can't be missed.
+  useEffect(() => {
+    if (status === "sent" || status === "error") {
+      cardRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, [status]);
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault(); // never let the browser reload the page
     if (status === "sending") return;
-    const form = e.currentTarget;
-    const fd = new FormData(form);
+
+    // Read the fields BEFORE they get disabled while sending.
+    const fd = new FormData(e.currentTarget);
+    const name = String(fd.get("name") ?? "");
+    const email = String(fd.get("email") ?? "");
+
     setStatus("sending");
     try {
       await sendContactMessage({
         data: {
-          name: String(fd.get("name") ?? ""),
-          email: String(fd.get("email") ?? ""),
+          name,
+          email,
           subject: String(fd.get("subject") ?? ""),
           message: String(fd.get("message") ?? ""),
           website: String(fd.get("website") ?? ""),
         },
       });
-      form.reset();
+      setSentTo({ name, email });
       setStatus("sent");
-      setTimeout(() => setStatus("idle"), 5000);
     } catch {
-      setStatus("error");
+      setStatus("error"); // keep what the visitor typed so they can retry
     }
   };
 
@@ -86,70 +101,99 @@ export function Contact() {
           </div>
         </motion.div>
 
-        <motion.form
-          onSubmit={onSubmit}
+        <motion.div
+          ref={cardRef}
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.55, delay: 0.05 }}
           className="glass rounded-3xl p-8"
         >
-          {/* Honeypot: hidden from people, bots tend to fill it in */}
-          <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-            <label htmlFor="website">Website</label>
-            <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Name" id="name" placeholder="Jane Doe" />
-            <Field label="Email" id="email" type="email" placeholder="jane@company.com" />
-          </div>
-          <Field label="Subject" id="subject" placeholder="Let's work together" />
-          <div className="mt-4">
-            <label htmlFor="message" className="mb-1.5 block text-xs font-medium text-muted-foreground">
-              Message
-            </label>
-            <textarea
-              id="message"
-              name="message"
-              required
-              rows={5}
-              placeholder="Tell me a little about your project..."
-              className="w-full resize-none rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/70 outline-none transition-colors focus:border-[var(--brand-purple)] focus:bg-white/10"
-            />
-          </div>
+          {status === "sent" ? (
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex min-h-[24rem] flex-col items-center justify-center text-center"
+            >
+              <div className="grid h-16 w-16 place-items-center rounded-full bg-[var(--gradient-primary)] text-white shadow-[var(--shadow-glow)]">
+                <Check size={28} />
+              </div>
+              <h3 className="mt-6 text-xl font-semibold">Message sent!</h3>
+              <p className="mt-2 max-w-sm text-sm text-muted-foreground">
+                Thanks{sentTo?.name ? `, ${sentTo.name.split(" ")[0]}` : ""}! I have received your
+                message and will reply to {sentTo?.email} soon.
+              </p>
+              <button
+                type="button"
+                onClick={() => setStatus("idle")}
+                className="mt-6 rounded-xl border border-white/10 px-4 py-2 text-sm font-medium transition-colors hover:border-white/25 hover:bg-white/5"
+              >
+                Send another message
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={onSubmit} aria-busy={status === "sending"}>
+              <fieldset disabled={status === "sending"} className="m-0 min-w-0 border-0 p-0">
+                {/* Honeypot: hidden from people, bots tend to fill it in */}
+                <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+                  <label htmlFor="website">Website</label>
+                  <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+                </div>
 
-          <button
-            type="submit"
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[var(--gradient-primary)] px-5 py-3 text-sm font-semibold text-white shadow-[var(--shadow-glow)] transition-transform hover:scale-[1.02] disabled:opacity-70"
-            disabled={status === "sending" || status === "sent"}
-          >
-            {status === "sent" ? (
-              <>
-                <Check size={16} /> Sent!
-              </>
-            ) : status === "sending" ? (
-              <>
-                <Send size={16} /> Sending...
-              </>
-            ) : (
-              <>
-                <Send size={16} /> Send message
-              </>
-            )}
-          </button>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Name" id="name" placeholder="Jane Doe" />
+                  <Field label="Email" id="email" type="email" placeholder="jane@company.com" />
+                </div>
+                <Field label="Subject" id="subject" placeholder="Let's work together" />
+                <div className="mt-4">
+                  <label htmlFor="message" className="mb-1.5 block text-xs font-medium text-muted-foreground">
+                    Message
+                  </label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    required
+                    rows={5}
+                    placeholder="Tell me a little about your project..."
+                    className="w-full resize-none rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/70 outline-none transition-colors focus:border-[var(--brand-purple)] focus:bg-white/10"
+                  />
+                </div>
 
-          {status === "sent" && (
-            <p role="status" className="mt-3 text-sm text-emerald-400">
-              Thanks! Your message is on its way. I will reply soon.
-            </p>
+                {status === "error" && (
+                  <div
+                    role="alert"
+                    className="mt-4 flex items-start gap-3 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300"
+                  >
+                    <AlertCircle size={18} className="mt-0.5 shrink-0" />
+                    <p>
+                      <span className="font-medium">Your message could not be sent.</span> Please
+                      try again, or email me directly at{" "}
+                      <a href={`mailto:${CONTACT_EMAIL}`} className="underline">
+                        {CONTACT_EMAIL}
+                      </a>
+                      .
+                    </p>
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[var(--gradient-primary)] px-5 py-3 text-sm font-semibold text-white shadow-[var(--shadow-glow)] transition-transform hover:scale-[1.02] disabled:opacity-70"
+                >
+                  {status === "sending" ? (
+                    <>
+                      <Loader2 size={16} className="animate-spin" /> Sending...
+                    </>
+                  ) : (
+                    <>
+                      <Send size={16} /> {status === "error" ? "Try again" : "Send message"}
+                    </>
+                  )}
+                </button>
+              </fieldset>
+            </form>
           )}
-          {status === "error" && (
-            <p role="alert" className="mt-3 flex items-start gap-2 text-sm text-red-400">
-              <AlertCircle size={16} className="mt-0.5 shrink-0" />
-              Sorry, your message could not be sent. Please try again, or email me directly at {CONTACT_EMAIL}.
-            </p>
-          )}
-        </motion.form>
+        </motion.div>
       </div>
     </Section>
   );
