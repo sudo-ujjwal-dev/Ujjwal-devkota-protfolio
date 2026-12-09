@@ -8,7 +8,7 @@ import {
   Linkedin,
   Sparkles,
 } from "lucide-react";
-import profileImg from "@/assets/profile.png";
+import profileImg from "@/assets/profile-circle.webp";
 import { TYPING_ROLES } from "./data";
 
 function Typing() {
@@ -48,6 +48,10 @@ function Typing() {
 
 const scrollTo = (id: string) =>
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+
+// Colourful "disco" ring that keeps circling the photo's border.
+const DISCO_RING =
+  "conic-gradient(from 0deg, #00e5ff, #3b82f6, #a855f7, #ff2d95, #ff9a3c, #ffe14d, #4ade80, #00e5ff)";
 
 export function Hero() {
   return (
@@ -172,7 +176,7 @@ export function Hero() {
               <Linkedin size={18} />
             </a>
             <a
-              href="mailto:lumeleyujjwal@gmail.com"
+              href="mailto:lumlelyujjwal@gmail.com"
               aria-label="Email"
               className="transition-colors hover:text-foreground"
             >
@@ -187,23 +191,39 @@ export function Hero() {
           transition={{ delay: 0.3, duration: 0.8 }}
           className="relative mx-auto w-full max-w-sm"
         >
-          <div className="absolute -inset-6 rounded-[2rem] bg-[var(--gradient-primary)] opacity-30 blur-2xl" />
-          <div className="gradient-border relative overflow-hidden rounded-[2rem] p-1">
-            <div className="glass-strong overflow-hidden rounded-[calc(2rem-4px)]">
+          {/* soft round glow behind the photo */}
+          <div className="absolute -inset-6 rounded-full bg-[var(--gradient-primary)] opacity-30 blur-2xl" />
+
+          <div className="relative aspect-square w-full">
+            {/* neon glow of the ring */}
+            <div
+              aria-hidden="true"
+              className="absolute -inset-1 animate-spin rounded-full opacity-60 blur-md motion-reduce:animate-none"
+              style={{ background: DISCO_RING, animationDuration: "6s" }}
+            />
+            {/* the circling disco ring */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 animate-spin rounded-full motion-reduce:animate-none"
+              style={{ background: DISCO_RING, animationDuration: "6s" }}
+            />
+            {/* circular photo */}
+            <div className="absolute inset-[5px] overflow-hidden rounded-full bg-background">
               <img
                 src={profileImg}
                 alt="Portrait of Ujjwal Devkota"
                 width={768}
                 height={768}
-                className="aspect-square w-full object-cover"
+                className="h-full w-full object-cover"
               />
             </div>
           </div>
+
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1 }}
-            className="glass absolute -bottom-5 -left-4 rounded-2xl px-4 py-3 shadow-[var(--shadow-card)]"
+            className="glass absolute bottom-6 left-0 rounded-2xl px-4 py-3 shadow-[var(--shadow-card)]"
           >
             <div className="text-xs text-muted-foreground">Currently</div>
             <div className="text-sm font-semibold">Building side projects</div>
@@ -212,7 +232,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.15 }}
-            className="glass absolute -top-4 -right-4 rounded-2xl px-4 py-3 shadow-[var(--shadow-card)]"
+            className="glass absolute top-6 right-0 rounded-2xl px-4 py-3 shadow-[var(--shadow-card)]"
           >
             <div className="text-xs text-muted-foreground">Role</div>
             <div className="text-sm font-semibold gradient-text">
