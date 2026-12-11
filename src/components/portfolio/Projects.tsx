@@ -1,6 +1,6 @@
 import type { MouseEvent } from "react";
 import { motion } from "framer-motion";
-import { ExternalLink, Github } from "lucide-react";
+import { ArrowRight, ExternalLink, Github } from "lucide-react";
 import { Section } from "./Section";
 import { PROJECTS } from "./data";
 
@@ -86,12 +86,24 @@ export function Projects() {
                   onClick={(event) => handleDemoClick(event, p.demo)}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--gradient-primary)] px-3 py-2 text-xs font-semibold text-white shadow-[var(--shadow-glow)] transition-transform hover:scale-[1.03]"
                 >
-                  <ExternalLink size={14} /> Live Demo
+                  <ExternalLink size={14} /> {p.demoLabel ?? "Live Demo"}
                 </a>
               </div>
             </div>
           </motion.article>
         ))}
+      </div>
+
+      <div className="mt-12 flex justify-center">
+        <a
+          href="https://github.com/sudo-ujjwal-dev"
+          target="_blank"
+          rel="noreferrer"
+          className="group glass inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-white/10"
+        >
+          <Github size={16} /> See my other projects too
+          <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
+        </a>
       </div>
     </Section>
   );

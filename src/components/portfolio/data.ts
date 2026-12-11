@@ -1,4 +1,4 @@
-import project1 from "@/assets/project-1.jpg";
+import projectQuantum from "@/assets/project-quantum.jpg";
 import project2 from "@/assets/project-2.jpg";
 import project4 from "@/assets/project-4.jpg";
 import project5 from "@/assets/project-5.jpg";
@@ -69,12 +69,13 @@ export const PROJECTS = [
     demo: null,
   },
   {
-    title: "Tic Tac Toe",
-    description: "A browser game with responsive UI, turn-based gameplay, and win/tie detection.",
-    image: project1,
-    tech: ["React", "Node.js", "Express", "MySQL"],
-    github: "https://github.com/sudo-ujjwal-dev/tic-tac-toe",
-    demo: "https://sudo-ujjwal-dev.github.io/tic-tac-toe/",
+    title: "Quantum Noise Detective",
+    description: "Compares ideal quantum circuit simulations with noisy ones in Qiskit AerSimulator, testing bit-flip and depolarizing noise to show how errors change measurement results. Developed as part of Qiskit Fall Fest 2026 in Pokhara.",
+    image: projectQuantum,
+    tech: ["Python", "Qiskit", "Qiskit Aer", "Matplotlib"],
+    github: "https://github.com/sudo-ujjwal-dev/quantum-noise-detection",
+    demo: "https://github.com/sudo-ujjwal-dev/quantum-noise-detection/blob/main/Noise_Detection.ipynb",
+    demoLabel: "View Notebook",
   },
 ];
 
