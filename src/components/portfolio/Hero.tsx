@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
-  Download,
+  FileText,
   Mail,
   Github,
   Linkedin,
@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import profileImg from "@/assets/profile-circle.webp";
 import { TYPING_ROLES } from "./data";
+import { ResumePreview, preloadResumePreview } from "./ResumePreview";
 
 function Typing() {
   const [i, setI] = useState(0);
@@ -54,6 +55,8 @@ const DISCO_RING =
   "conic-gradient(from 0deg, #00e5ff, #3b82f6, #a855f7, #ff2d95, #ff9a3c, #ffe14d, #4ade80, #00e5ff)";
 
 export function Hero() {
+  const [resumeOpen, setResumeOpen] = useState(false);
+
   return (
     <section
       id="home"
@@ -146,13 +149,15 @@ export function Hero() {
             >
               <Mail size={16} /> Contact Me
             </button>
-            <a
-              href="#"
-              onClick={(e) => e.preventDefault()}
+            <button
+              type="button"
+              onClick={() => setResumeOpen(true)}
+              onMouseEnter={preloadResumePreview}
+              onFocus={preloadResumePreview}
               className="inline-flex items-center gap-2 rounded-xl border border-white/10 px-5 py-3 text-sm font-semibold text-foreground transition-colors hover:border-white/25"
             >
-              <Download size={16} /> Resume
-            </a>
+              <FileText size={16} /> Resume
+            </button>
           </motion.div>
 
           <motion.div
@@ -241,6 +246,8 @@ export function Hero() {
           </motion.div>
         </motion.div>
       </div>
+
+      <ResumePreview open={resumeOpen} onOpenChange={setResumeOpen} />
     </section>
   );
 }
