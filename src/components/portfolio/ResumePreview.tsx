@@ -57,7 +57,7 @@ export function ResumePreview({
         </div>
 
         <p className="border-t border-white/10 px-5 py-2 text-[11px] text-muted-foreground">
-          Views are counted anonymously. No name, email or IP address is saved.
+          The views are counted from your browser. 
         </p>
       </DialogContent>
     </Dialog>
