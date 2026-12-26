@@ -6,5 +6,12 @@
 	"main": "@tanstack/react-start/server-entry",
 	"observability": {
 		"enabled": true
-	}
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "portfolio-stats",
+			"database_id": "c9cc4826-68a1-482a-a351-7d4751996e6c"
+		}
+	]
 }
